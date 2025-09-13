@@ -1,0 +1,158 @@
+/* src/pages/DoctorDashboard/DoctorDashboard.css */
+/* Global Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Arial', sans-serif;
+  }
+  
+  /* Main Container */
+  .doctor-dashboard {
+    padding: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  
+  /* Header Section */
+  .header-section {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+  
+  .header-section h1 {
+    font-size: 2.5rem;
+    color: #1a5276;
+    margin-bottom: 10px;
+  }
+  
+  .header-section h2 {
+    font-size: 2rem;
+    color: #2c3e50;
+  }
+  
+  /* Appointments Section */
+  .appointments-section {
+    margin-bottom: 30px;
+  }
+  
+  .appointments-section h2 {
+    font-size: 2rem;
+    color: #1a5276;
+    margin-bottom: 10px;
+  }
+  
+  .appointments-section ul {
+    list-style: none;
+  }
+  
+  .appointments-section li {
+    margin-bottom: 15px;
+  }
+  
+  .appointment-card {
+    background: #e3efff;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  
+  .appointment-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 10px rgba(0, 0, 0, 0.15);
+  }
+  
+  .appointment-card p {
+    margin-bottom: 10px;
+    font-size: 1rem;
+    color: #2c3e50;
+  }
+  
+  .actions {
+    display: flex;
+    gap: 10px;
+  }
+  
+  .actions button {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 5px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.3s;
+  }
+  
+  .actions button:nth-child(1) {
+    background-color: #27ae60;
+    color: white;
+  }
+  
+  .actions button:nth-child(2) {
+    background-color: #e74c3c;
+    color: white;
+  }
+  
+  .actions button:nth-child(3) {
+    background-color: #2980b9;
+    color: white;
+  }
+  
+  .actions button:nth-child(4) {
+    background-color: #8e44ad;
+    color: white;
+  }
+  
+  .actions button:hover {
+    opacity: 0.85;
+    transform: scale(1.05);
+  }
+  
+  /* Patient Details Modal */
+  .patient-details-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  
+  .modal-content {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    width: 300px;
+    text-align: center;
+  }
+  
+  .modal-content h2 {
+    font-size: 1.5rem;
+    color: #1a5276;
+    margin-bottom: 15px;
+  }
+  
+  .modal-content p {
+    font-size: 1rem;
+    color: #2c3e50;
+    margin-bottom: 10px;
+  }
+  
+  .modal-content button {
+    padding: 8px 12px;
+    background-color: #2980b9;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.3s;
+  }
+  
+  .modal-content button:hover {
+    background-color: #1c5985;
+    transform: scale(1.05);
+  }
