@@ -4,7 +4,7 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: 'Arial', sans-serif;
+    font-family: var(--mc-body, 'Inter', sans-serif);
   }
   
   /* Main Container */
@@ -22,7 +22,7 @@
   
   .header-section h1 {
     font-size: 2.5rem;
-    color: #1a5276;
+    color: #0B4F4A;
     margin-bottom: 10px;
   }
   
@@ -38,7 +38,7 @@
   
   .appointments-section h2 {
     font-size: 2rem;
-    color: #1a5276;
+    color: #0B4F4A;
     margin-bottom: 10px;
   }
   
@@ -51,7 +51,7 @@
   }
   
   .appointment-card {
-    background: #e3efff;
+    background: #E3EFEB;
     padding: 15px;
     border-radius: 10px;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
@@ -94,7 +94,7 @@
   }
   
   .actions button:nth-child(3) {
-    background-color: #2980b9;
+    background-color: #147067;
     color: white;
   }
   
@@ -131,7 +131,7 @@
   
   .modal-content h2 {
     font-size: 1.5rem;
-    color: #1a5276;
+    color: #0B4F4A;
     margin-bottom: 15px;
   }
   
@@ -143,7 +143,7 @@
   
   .modal-content button {
     padding: 8px 12px;
-    background-color: #2980b9;
+    background-color: #147067;
     color: white;
     border: none;
     border-radius: 5px;
@@ -153,6 +153,6 @@
   }
   
   .modal-content button:hover {
-    background-color: #1c5985;
+    background-color: #0E5E58;
     transform: scale(1.05);
   }

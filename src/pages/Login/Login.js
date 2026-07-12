@@ -4,363 +4,177 @@ import { auth, db } from "../../firebase";
 import { collection, getDocs, doc, getDoc } from "firebase/firestore";
 import { useNavigate, useLocation } from "react-router-dom";
 import { FiUser, FiLock, FiMail, FiArrowRight, FiCheckCircle, FiActivity, FiSettings } from "react-icons/fi";
-import styled, { keyframes } from "styled-components";
+import styled from "styled-components";
 
-
-const gradientAnimation = keyframes`
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-`;
-
-const LoginContainer = styled.div`
+const Page = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  background: linear-gradient(-45deg, #1a5276, #2980b9, #2c3e50, #3498db);
-  background-size: 400% 400%;
-  animation: ${gradientAnimation} 15s ease infinite;
+  background: var(--mc-paper);
   padding: 2rem;
+  font-family: var(--mc-body);
   position: relative;
-  overflow: hidden;
 `;
 
-const GlassCard = styled.div`
-  background: rgba(255, 255, 255, 0.98);
-  backdrop-filter: blur(12px);
-  border-radius: 24px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+const Card = styled.div`
+  background: var(--mc-white);
+  border: 1px solid var(--mc-line);
+  border-radius: var(--mc-r-lg);
+  box-shadow: var(--mc-shadow-lg);
   width: 100%;
-  max-width: 1200px;
+  max-width: 1040px;
   display: grid;
-  grid-template-columns: 1fr 1.2fr;
+  grid-template-columns: 0.9fr 1.1fr;
   overflow: hidden;
-  position: relative;
-  z-index: 1;
-  transition: transform 0.3s ease;
 
-  &:hover {
-    transform: translateY(-2px);
-  }
-
-  @media (max-width: 768px) {
+  @media (max-width: 820px) {
     grid-template-columns: 1fr;
+    max-width: 480px;
   }
 `;
 
-const WelcomeSection = styled.div`
-  background: linear-gradient(135deg, #1a5276 0%, #2980b9 100%);
-  padding: 4rem;
-  color: white;
+/* Left panel embodies the subject: a live queue board, not a shimmer gradient */
+const Aside = styled.div`
+  background: var(--mc-teal);
+  color: #fff;
+  padding: 3rem;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  position: relative;
-  overflow: hidden;
+  justify-content: space-between;
+  gap: 2.5rem;
 
-  &::after {
-    content: '';
-    position: absolute;
-    top: -50%;
-    left: -50%;
-    width: 200%;
-    height: 200%;
-    background: linear-gradient(45deg, transparent 0%, rgba(255,255,255,0.1) 50%, transparent 100%);
-    animation: ${gradientAnimation} 8s linear infinite;
-  }
+  @media (max-width: 820px) { display: none; }
 `;
 
-const WelcomeTitle = styled.h1`
-  font-size: 2.75rem;
-  margin-bottom: 1.5rem;
-  font-weight: 700;
-  line-height: 1.2;
-  position: relative;
-  z-index: 1;
+const Brand = styled.div`
+  display: flex; align-items: center; gap: 0.55rem;
+  font-family: var(--mc-display); font-weight: 800; font-size: 1.3rem; color: #fff;
+  span { width: 20px; height: 20px; border-radius: 6px; background: #fff; position: relative; }
+  span::after { content:""; position:absolute; inset:0; margin:auto; width:8px; height:2px; background: var(--mc-coral); border-radius:2px; }
 `;
 
-const WelcomeText = styled.p`
-  font-size: 1.15rem;
-  opacity: 0.95;
-  line-height: 1.6;
-  position: relative;
-  z-index: 1;
+const AsideTitle = styled.h1`
+  font-family: var(--mc-display); font-weight: 800; font-size: 2.4rem; line-height: 1.08; margin: 0 0 1rem;
+`;
+const AsideText = styled.p`
+  color: #bfe6dd; font-size: 1.05rem; line-height: 1.6; margin: 0;
 `;
 
-const AuthContainer = styled.div`
-  padding: 4rem;
-  position: relative;
-
-  @media (max-width: 480px) {
-    padding: 2rem;
-  }
+const MiniTicket = styled.div`
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.16);
+  border-radius: var(--mc-r);
+  padding: 1.1rem 1.25rem;
+  display: flex; align-items: center; justify-content: space-between;
+  .lbl { font-size: 0.75rem; color: #bfe6dd; display: block; margin-bottom: 0.2rem; }
+  .val { font-family: var(--mc-mono); font-weight: 700; font-size: 1.6rem; color: #fff; }
+  .eta { color: var(--mc-coral); }
+  .live { display: inline-flex; align-items: center; gap: 0.35rem; font-family: var(--mc-mono);
+    font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; color: #fff; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mc-coral); animation: mc-pulse 1.8s infinite; }
 `;
 
-const FormHeader = styled.div`
-  margin-bottom: 2.5rem;
-  text-align: center;
+const FormWrap = styled.div`
+  padding: 3rem;
+  @media (max-width: 480px) { padding: 2rem 1.5rem; }
 `;
 
-const FormTitle = styled.h2`
-  font-size: 2rem;
-  color: #2c3e50;
-  margin-bottom: 1.25rem;
-  font-weight: 600;
+const Header = styled.div`
+  margin-bottom: 2rem;
+`;
+const Eyebrow = styled.span`
+  font-family: var(--mc-mono); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--mc-teal-600);
+`;
+const Title = styled.h2`
+  font-family: var(--mc-display); font-size: 1.9rem; font-weight: 700; color: var(--mc-ink); margin: 0.5rem 0 0;
 `;
 
-const DecorativeLine = styled.div`
-  width: 80px;
-  height: 4px;
-  background: #2980b9;
-  margin: 0 auto;
-  border-radius: 2px;
-  transform: skewX(-15deg);
+const Form = styled.form`
+  display: flex; flex-direction: column; gap: 1.25rem;
 `;
 
-const ModernForm = styled.form`
-  display: flex;
-  flex-direction: column;
-  gap: 1.75rem;
+const Field = styled.label`
+  display: flex; flex-direction: column; gap: 0.4rem;
+  font-size: 0.85rem; font-weight: 600; color: var(--mc-ink-600);
 `;
-
-const InputGroup = styled.div`
-  position: relative;
-  margin-bottom: 1.25rem;
-`;
-
-// Replace your current ModernInput, InputLabel, and ModernSelect components with these:
-
-const InputLabel = styled.label`
-  position: absolute;
-  left: 1rem;
-  top: ${props => props.filled ? '-0.75rem' : '50%'};
-  transform: ${props => props.filled ? 'translateY(0)' : 'translateY(-50%)'};
-  color: ${props => props.filled ? '#2980b9' : '#7f8c8d'};
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  pointer-events: none;
-  font-size: ${props => props.filled ? '0.85rem' : '1rem'};
-  background: ${props => props.filled ? 'white' : 'transparent'};
-  padding: ${props => props.filled ? '0 0.5rem' : '0'};
-  font-weight: ${props => props.filled ? '500' : 'normal'};
-  z-index: 2;
-  left: 1rem;
-  padding: 0 0.5rem;
-`;
-
-const ModernInput = styled.input`
+const fieldInput = `
   width: 100%;
-  padding: 1.25rem;
-  border: 2px solid #e0e0e0;
-  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  border: 1.5px solid var(--mc-line);
+  border-radius: var(--mc-r-sm);
   font-size: 1rem;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  background: transparent;
-
-  &:focus {
-    border-color: #2980b9;
-    box-shadow: 0 0 0 4px rgba(41, 128, 185, 0.15);
-    outline: none;
-  }
-
-  &:not(:placeholder-shown) + ${InputLabel},
-  &:focus + ${InputLabel} {
-    top: -0.75rem;
-    left: 0.8rem;
-    font-size: 0.85rem;
-    background: white;
-    padding: 0 0.5rem;
-    color: #2980b9;
-    font-weight: 500;
-  }
+  font-family: var(--mc-body);
+  color: var(--mc-ink);
+  background: var(--mc-paper);
+  transition: border-color .2s ease, box-shadow .2s ease;
+  &:focus { outline: none; border-color: var(--mc-teal); box-shadow: 0 0 0 4px rgba(11,79,74,0.10); background: #fff; }
 `;
-
-const ModernSelect = styled.select`
-  width: 100%;
-  padding: 1.25rem 3rem 1.25rem 1.25rem; // Added right padding for arrow
-  border: 2px solid #e0e0e0;
-  border-radius: 10px;
-  font-size: 1rem;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  background: white;
+const Input = styled.input`${fieldInput}`;
+const Select = styled.select`
+  ${fieldInput}
   appearance: none;
-  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233498db' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B4F4A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
   background-repeat: no-repeat;
   background-position: right 1rem center;
-  background-size: 1em;
-  z-index: 1;
-  
-  &:focus {
-    border-color: #2980b9;
-    box-shadow: 0 0 0 4px rgba(41, 128, 185, 0.15);
-    outline: none;
-  }
-
-  option {
-    color: #2c3e50;
-    font-size: 1rem;
-    background: white;
-    padding: 10px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 100%;
-  }
-`;
-const RoleSelection = styled.div`
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1.5rem;
-  margin: 2rem 0;
+  background-size: 1.1em;
+  padding-right: 2.75rem;
 `;
 
-const RoleCard = styled.div`
-  padding: 1.75rem;
-  border: 2px solid ${props => props.active ? '#2980b9' : '#e0e0e0'};
-  border-radius: 12px;
+const Roles = styled.div`
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; margin: 0.25rem 0;
+`;
+const RoleCard = styled.button`
+  type: button;
+  text-align: left;
+  padding: 1rem;
+  border: 1.5px solid ${p => p.active ? 'var(--mc-teal)' : 'var(--mc-line)'};
+  border-radius: var(--mc-r);
+  background: ${p => p.active ? 'var(--mc-mint)' : 'var(--mc-white)'};
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  text-align: center;
-  background: ${props => props.active ? 'rgba(41, 128, 185, 0.03)' : 'transparent'};
-  box-shadow: ${props => props.active ? '0 4px 12px rgba(41, 128, 185, 0.1)' : 'none'};
-
-  &:hover {
-    border-color: ${props => props.active ? '#2980b9' : '#c0c0c0'};
-    transform: translateY(-2px);
-  }
+  transition: all .2s ease;
+  &:hover { border-color: var(--mc-teal-600); }
+  &:focus-visible { outline: 3px solid var(--mc-coral); outline-offset: 2px; }
+`;
+const RoleIcon = styled.span`
+  display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px;
+  background: ${p => p.active ? 'var(--mc-teal)' : 'var(--mc-mint)'};
+  color: ${p => p.active ? '#fff' : 'var(--mc-teal)'};
+  margin-bottom: 0.6rem;
+`;
+const RoleTitle = styled.div`
+  font-family: var(--mc-display); font-weight: 700; font-size: 0.98rem; color: var(--mc-ink);
+`;
+const RoleDesc = styled.div`
+  font-size: 0.8rem; color: var(--mc-ink-400); line-height: 1.4; margin-top: 0.2rem;
 `;
 
-const RoleIcon = styled.div`
-  width: 48px;
-  height: 48px;
-  margin: 0 auto 1.5rem;
-  border-radius: 50%;
-  background: ${props => props.active ? '#2980b9' : '#e0e0e0'};
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: ${props => props.active ? 'white' : '#7f8c8d'};
-  font-size: 1.5rem;
-  transition: all 0.3s ease;
+const Submit = styled.button`
+  margin-top: 0.5rem;
+  background: var(--mc-teal); color: #fff;
+  padding: 0.95rem; border: none; border-radius: var(--mc-r-sm);
+  font-family: var(--mc-body); font-size: 1rem; font-weight: 600; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 0.6rem;
+  transition: background .2s ease, transform .15s ease;
+  &:hover { background: var(--mc-teal-700); transform: translateY(-1px); }
+  &:focus-visible { outline: 3px solid var(--mc-coral); outline-offset: 2px; }
 `;
 
-const RoleTitle = styled.h3`
-  font-size: 1.1rem;
-  margin-bottom: 0.75rem;
-  color: #2c3e50;
-  font-weight: 600;
+const Footer = styled.div`
+  margin-top: 1.75rem; text-align: center; font-size: 0.9rem; color: var(--mc-ink-400);
 `;
 
-const RoleDescription = styled.p`
-  font-size: 0.95rem;
-  color: #7f8c8d;
-  line-height: 1.5;
+const Banner = styled.div`
+  color: ${p => p.error ? 'var(--mc-danger)' : 'var(--mc-ok)'};
+  background: ${p => p.error ? '#FCEBEA' : '#E6F4EC'};
+  border: 1px solid ${p => p.error ? '#F3C9C6' : '#B7E2C9'};
+  padding: 0.9rem 1rem; border-radius: var(--mc-r-sm);
+  display: flex; align-items: center; gap: 0.7rem; font-size: 0.92rem; font-weight: 500;
 `;
-
-const ModernButton = styled.button`
-  background: linear-gradient(135deg, #2980b9 0%, #1a5276 100%);
-  color: white;
-  padding: 1.25rem;
-  border: none;
-  border-radius: 10px;
-  font-size: 1.05rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  position: relative;
-  overflow: hidden;
-
-  &::after {
-    content: '';
-    position: absolute;
-    top: -50%;
-    left: -50%;
-    width: 200%;
-    height: 200%;
-    background: linear-gradient(45deg, transparent 0%, rgba(255,255,255,0.1) 50%, transparent 100%);
-    animation: ${gradientAnimation} 3s linear infinite;
-    opacity: 0.3;
-  }
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(41, 128, 185, 0.3);
-  }
-
-  &:active {
-    transform: translateY(0);
-  }
+const Toast = styled(Banner)`
+  position: absolute; top: 1.5rem; left: 50%; transform: translateX(-50%); z-index: 5; box-shadow: var(--mc-shadow);
 `;
-
-const AuthFooter = styled.div`
-  margin-top: 2.5rem;
-  text-align: center;
-  font-size: 0.95rem;
-  color: #7f8c8d;
-`;
-
-// const FooterLink = styled.a`
-//   color: #2980b9;
-//   text-decoration: none;
-//   font-weight: 500;
-//   transition: all 0.3s ease;
-//   position: relative;
-
-//   &::after {
-//     content: '';
-//     position: absolute;
-//     bottom: -2px;
-//     left: 0;
-//     width: 0;
-//     height: 2px;
-//     background: #2980b9;
-//     transition: width 0.3s ease;
-//   }
-
-//   &:hover {
-//     &::after {
-//       width: 100%;
-//     }
-//   }
-// `;
-
-const ErrorMessage = styled.div`
-  background: #fee;
-  color: #c00;
-  padding: 1.25rem;
-  border-radius: 10px;
-  margin-bottom: 1.5rem;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  border: 2px solid #ffcccc;
-`;
-
-const SuccessMessage = styled.div`
-  background: #e8f9f0;
-  color: #007a4d;
-  padding: 1.25rem;
-  border-radius: 10px;
-  margin-bottom: 2rem;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  border: 2px solid #a3e9c0;
-  position: absolute;
-  top: 2rem;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 2;
-`;
-
-
 
 const Login = () => {
   const [email, setEmail] = useState("");
@@ -378,10 +192,7 @@ const Login = () => {
       try {
         const clinicsRef = collection(db, "clinics");
         const snapshot = await getDocs(clinicsRef);
-        const clinicsData = snapshot.docs.map(doc => ({
-          id: doc.id,
-          ...doc.data()
-        }));
+        const clinicsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
         setClinics(clinicsData);
       } catch (err) {
         console.error("Error fetching clinics:", err);
@@ -393,166 +204,116 @@ const Login = () => {
   const handleLogin = async (e) => {
     e.preventDefault();
     setError("");
-
     try {
-      // Validate inputs
       if (!clinicId || !email || !password) {
         throw new Error("Please fill all required fields");
       }
-
-      // 1. Authenticate with Firebase Auth
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
-
-      // 2. Determine user collection based on role
       const userCollection = role === "doctor" ? "doctors" : "administrators";
-
-      // 3. Check if user exists in the appropriate collection
       const userDocRef = doc(db, userCollection, user.uid);
       const userDoc = await getDoc(userDocRef);
-
       if (!userDoc.exists()) {
         throw new Error("User account not found in system records");
       }
-
       const userData = userDoc.data();
-
-      // 4. Verify clinic match
       if (userData.clinicId !== clinicId) {
         throw new Error("User does not belong to the selected clinic");
       }
-
-      // 5. Successful login - redirect to dashboard
-      navigate(`/${role}-dashboard`, { 
-        state: { 
-          user: userData,
-          clinicId,
-          role
-        }
-      });
-
+      navigate(`/${role}-dashboard`, { state: { user: userData, clinicId, role } });
     } catch (err) {
-      // Handle specific error cases
       let errorMessage = err.message;
-      
       if (err.code === "auth/invalid-credential") {
         errorMessage = "Invalid email or password";
       } else if (err.code === "auth/too-many-requests") {
         errorMessage = "Too many failed attempts. Try again later";
       }
-
       setError(errorMessage);
       console.error("Login error:", err);
     }
   };
 
   return (
-    <LoginContainer>
+    <Page>
       {signupSuccess && (
-        <SuccessMessage>
-          <FiCheckCircle size={24} />
-          Signup successful! Please log in.
-        </SuccessMessage>
+        <Toast><FiCheckCircle size={20} />Account created. Log in to continue.</Toast>
       )}
 
-      <GlassCard>
-        <WelcomeSection>
-          <WelcomeTitle>Welcome to MedClic</WelcomeTitle>
-          <WelcomeText>
-            Transform your clinic management with our intelligent healthcare platform.
-          </WelcomeText>
-        </WelcomeSection>
+      <Card>
+        <Aside>
+          <Brand><span aria-hidden="true" />MedClic</Brand>
+          <div>
+            <AsideTitle>Run your clinic on a live queue.</AsideTitle>
+            <AsideText>
+              Sign in to call the next patient, update wait times, and keep the waiting
+              room calm — all in real time.
+            </AsideText>
+          </div>
+          <MiniTicket>
+            <div>
+              <span className="lbl">Now serving</span>
+              <span className="val">#14</span>
+            </div>
+            <div>
+              <span className="lbl">Avg. wait</span>
+              <span className="val eta">~15<small>m</small></span>
+            </div>
+            <span className="live"><span className="dot" />LIVE</span>
+          </MiniTicket>
+        </Aside>
 
-        <AuthContainer>
-          <FormHeader>
-            <FormTitle>Secure Portal Access</FormTitle>
-            <DecorativeLine />
-          </FormHeader>
+        <FormWrap>
+          <Header>
+            <Eyebrow>Staff sign in</Eyebrow>
+            <Title>Secure portal access</Title>
+          </Header>
 
-          <ModernForm onSubmit={handleLogin}>
-            {error && <ErrorMessage><FiActivity size={20} />{error}</ErrorMessage>}
+          <Form onSubmit={handleLogin}>
+            {error && <Banner error><FiActivity size={18} />{error}</Banner>}
 
-            <InputGroup>
-              <ModernSelect
-                value={clinicId}
-                onChange={(e) => setClinicId(e.target.value)}
-                required
-              >
-                <option value="" disabled>Select Clinic</option>
+            <Field>
+              Clinic
+              <Select value={clinicId} onChange={(e) => setClinicId(e.target.value)} required>
+                <option value="" disabled>Select your clinic</option>
                 {clinics.map(clinic => (
-                  <option key={clinic.id} value={clinic.id}>
-                    {clinic.name}
-                  </option>
+                  <option key={clinic.id} value={clinic.id}>{clinic.name}</option>
                 ))}
-              </ModernSelect>
-              <InputLabel filled={!!clinicId}>
-                <FiUser size={18} />
-                Clinic
-              </InputLabel>
-            </InputGroup>
+              </Select>
+            </Field>
 
-            <InputGroup>
-              <ModernInput
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-              <InputLabel filled={email !== ""}>
-                <FiMail size={18} />
-                Email Address
-              </InputLabel>
-            </InputGroup>
+            <Field>
+              Email address
+              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@clinic.com" required />
+            </Field>
 
-            <InputGroup>
-              <ModernInput
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-              <InputLabel filled={password !== ""}>
-                <FiLock size={18} />
-                Password
-              </InputLabel>
-            </InputGroup>
+            <Field>
+              Password
+              <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" required />
+            </Field>
 
-            <RoleSelection>
-              <RoleCard 
-                active={role === 'doctor'} 
-                onClick={() => setRole('doctor')}
-              >
-                <RoleIcon active={role === 'doctor'}>
-                  <FiUser size={24} />
-                </RoleIcon>
-                <RoleTitle>Medical Practitioner</RoleTitle>
-                <RoleDescription>Access patient records and appointments</RoleDescription>
+            <Roles>
+              <RoleCard type="button" active={role === 'doctor'} onClick={() => setRole('doctor')}>
+                <RoleIcon active={role === 'doctor'}><FiUser size={20} /></RoleIcon>
+                <RoleTitle>Doctor</RoleTitle>
+                <RoleDesc>See patient records and the live queue</RoleDesc>
               </RoleCard>
-
-              <RoleCard 
-                active={role === 'admin'} 
-                onClick={() => setRole('admin')}
-              >
-                <RoleIcon active={role === 'admin'}>
-                  <FiSettings size={24} />
-                </RoleIcon>
-                <RoleTitle>Clinic Admin</RoleTitle>
-                <RoleDescription>Manage clinic operations and staff</RoleDescription>
+              <RoleCard type="button" active={role === 'admin'} onClick={() => setRole('admin')}>
+                <RoleIcon active={role === 'admin'}><FiSettings size={20} /></RoleIcon>
+                <RoleTitle>Clinic admin</RoleTitle>
+                <RoleDesc>Manage clinic operations and staff</RoleDesc>
               </RoleCard>
-            </RoleSelection>
+            </Roles>
 
-            <ModernButton type="submit">
-              Continue to Dashboard
-              <FiArrowRight size={20} />
-            </ModernButton>
-          </ModernForm>
+            <Submit type="submit">
+              Continue to dashboard
+              <FiArrowRight size={18} />
+            </Submit>
+          </Form>
 
-          <AuthFooter>
-            <p>For Creating New Account. Contact Us</p>
-          </AuthFooter>
-        </AuthContainer>
-      </GlassCard>
-    </LoginContainer>
+          <Footer>Need an account? Ask your clinic admin to add you.</Footer>
+        </FormWrap>
+      </Card>
+    </Page>
   );
 };
 

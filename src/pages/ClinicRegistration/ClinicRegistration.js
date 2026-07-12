@@ -26,281 +26,182 @@ import {
   FaPlus,
   FaCheck,
   FaExclamationCircle,
+  FaUserMd,
+  FaUserShield,
 } from "react-icons/fa";
-import styled, { createGlobalStyle, keyframes } from "styled-components";
+import styled, { keyframes } from "styled-components";
 
-// Initialize EmailJS - add this near the top of your file
-// Put your actual user ID from your EmailJS account
 emailjs.init("4jbwcnyLtvdC7_OMP");
 
-// Animation for loading spinner
 const spin = keyframes`
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
 `;
 
-// Modern color palette
-const colors = {
-  primary: "#2563eb",
-  secondary: "#3b82f6",
-  background: "#f8fafc",
-  text: "#1e293b",
-  muted: "#64748b",
-  error: "#dc2626",
-  success: "#16a34a",
-};
-
-// Global Styles
-const GlobalStyle = createGlobalStyle`
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-  }
-
-  body {
-    background: ${colors.background};
-    color: ${colors.text};
-    line-height: 1.6;
-  }
-`;
-
-// Styled Components
-const Container = styled.div`
-  display: flex;
-  justify-content: center;
-  align-items: center;
+/* ---- layout ---- */
+const Page = styled.div`
   min-height: 100vh;
-  padding: 2rem;
-  background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+  background: var(--mc-paper);
+  font-family: var(--mc-body);
+  color: var(--mc-ink);
+  padding: 2.5rem 1.5rem 4rem;
 `;
 
-const RegistrationCard = styled.div`
-  background: white;
-  border-radius: 1.5rem;
-  box-shadow: 0 12px 24px -6px rgba(0, 0, 0, 0.1);
-  width: 100%;
-  max-width: 800px;
-  padding: 2.5rem;
-  border: 1px solid rgba(0, 0, 0, 0.05);
-
-  @media (max-width: 768px) {
-    padding: 1.5rem;
-    border-radius: 1rem;
-  }
+const Shell = styled.div`
+  max-width: 860px;
+  margin: 0 auto;
 `;
 
-const HeaderSection = styled.div`
-  text-align: center;
-  margin-bottom: 2.5rem;
-
-  h1 {
-    color: ${colors.text};
-    font-size: 2.25rem;
-    margin-bottom: 0.5rem;
-    font-weight: 700;
-    letter-spacing: -0.025em;
-  }
-
-  p {
-    color: ${colors.muted};
-    font-size: 1rem;
-    max-width: 500px;
-    margin: 0 auto;
-  }
+const TopBar = styled.div`
+  display: flex; align-items: center; gap: 0.55rem;
+  font-family: var(--mc-display); font-weight: 800; font-size: 1.2rem; color: var(--mc-teal);
+  margin-bottom: 2rem;
+  span { width: 18px; height: 18px; border-radius: 6px; background: var(--mc-teal); position: relative; }
+  span::after { content:""; position:absolute; inset:0; margin:auto; width:7px; height:2px; background: var(--mc-coral); border-radius:2px; }
 `;
 
-const FormGrid = styled.div`
+const Header = styled.header`
+  margin-bottom: 2rem;
+  .eyebrow { font-family: var(--mc-mono); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--mc-teal-600); }
+  h1 { font-family: var(--mc-display); font-size: clamp(2rem, 4vw, 2.7rem); font-weight: 800;
+    letter-spacing: -0.02em; margin: 0.5rem 0 0.5rem; }
+  p { color: var(--mc-ink-600); font-size: 1.05rem; margin: 0; max-width: 56ch; }
+`;
+
+const Card = styled.section`
+  background: var(--mc-white);
+  border: 1px solid var(--mc-line);
+  border-radius: var(--mc-r-lg);
+  box-shadow: var(--mc-shadow-sm);
+  padding: 1.75rem;
+  margin-bottom: 1.25rem;
+`;
+
+const SectionHead = styled.div`
+  display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem;
+  .ico { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px;
+    background: var(--mc-mint); color: var(--mc-teal); }
+  h2 { font-family: var(--mc-display); font-size: 1.2rem; font-weight: 700; margin: 0; }
+  .step { margin-left: auto; font-family: var(--mc-mono); font-size: 0.75rem; font-weight: 700;
+    color: var(--mc-ink-400); letter-spacing: 0.1em; }
+`;
+
+const Grid = styled.div`
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 1.5rem;
-  margin-bottom: 2rem;
-
-  @media (max-width: 768px) {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
+  gap: 1rem;
+  @media (max-width: 640px) { grid-template-columns: 1fr; }
 `;
 
-const InputWrapper = styled.div`
-  position: relative;
-  margin-bottom: 1rem;
+const Field = styled.div`
+  ${p => p.full ? 'grid-column: 1 / -1;' : ''}
+  label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--mc-ink-600); margin-bottom: 0.35rem; }
 `;
 
-const InputContainer = styled.div`
-  position: relative;
-  display: flex;
-  align-items: center;
+const InputBox = styled.div`
+  position: relative; display: flex; align-items: center;
+  .ico { position: absolute; left: 0.9rem; color: var(--mc-ink-400); display: flex; pointer-events: none; }
 `;
 
-const InputIcon = styled.span`
-  position: absolute;
-  left: 1rem;
-  color: ${colors.muted};
-  font-size: 1.1rem;
-  z-index: 1;
-  pointer-events: none;
-`;
-
-const StyledInput = styled.input`
+const inputBase = `
   width: 100%;
-  padding: 1rem 1rem 1rem 2.75rem;
-  border: 2px solid #e2e8f0;
-  border-radius: 0.75rem;
+  padding: 0.8rem 0.9rem 0.8rem 2.6rem;
+  border: 1.5px solid var(--mc-line);
+  border-radius: var(--mc-r-sm);
   font-size: 0.95rem;
-  transition: all 0.2s ease;
-  background: white;
-  color: ${colors.text};
-  height: 3.25rem;
-
-  &:focus {
-    border-color: ${colors.primary};
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-    outline: none;
-
-    & + ${InputIcon} {
-      color: ${colors.primary};
-    }
-  }
-
-  &::placeholder {
-    color: #94a3b8;
-  }
+  font-family: var(--mc-body);
+  color: var(--mc-ink);
+  background: var(--mc-paper);
+  transition: border-color .2s ease, box-shadow .2s ease;
+  &:focus { border-color: var(--mc-teal); box-shadow: 0 0 0 4px rgba(11,79,74,0.10); outline: none; background: #fff; }
+  &::placeholder { color: var(--mc-ink-400); }
+`;
+const Input = styled.input`${inputBase}`;
+const Textarea = styled.textarea`
+  ${inputBase}
+  padding-left: 0.9rem;
+  min-height: 96px;
+  resize: vertical;
 `;
 
-const ActionButton = styled.button`
-  position: absolute;
-  right: 1rem;
-  background: transparent;
-  border: none;
-  color: ${colors.primary};
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  padding: 0.5rem;
-  transition: transform 0.2s ease;
-
-  &:hover {
-    transform: scale(1.1);
-  }
+const AddBtn = styled.button`
+  position: absolute; right: 0.5rem; background: var(--mc-teal); color: #fff; border: none;
+  width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; cursor: pointer;
+  transition: background .2s ease;
+  &:hover:not(:disabled) { background: var(--mc-teal-700); }
+  &:disabled { background: var(--mc-line); color: var(--mc-ink-400); cursor: not-allowed; }
 `;
 
-const TagContainer = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
+const Tags = styled.div`
+  display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem;
 `;
-
 const Tag = styled.span`
-  background: ${colors.primary}15;
-  color: ${colors.primary};
-  padding: 0.375rem 0.75rem;
-  border-radius: 0.5rem;
-  font-size: 0.85rem;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-weight: 500;
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  background: var(--mc-mint); color: var(--mc-teal); font-weight: 600; font-size: 0.83rem;
+  padding: 0.35rem 0.4rem 0.35rem 0.7rem; border-radius: 8px;
+  button { background: none; border: none; color: inherit; cursor: pointer; font-size: 1.05rem; line-height: 1; padding: 0 0.15rem; }
+  button:hover { color: var(--mc-coral); }
 `;
 
-const LocationPreview = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: ${colors.success};
-  font-size: 0.9rem;
-  margin-top: 0.5rem;
-  padding: 0.5rem 0;
+const DetectBtn = styled.button`
+  position: absolute; right: 0.5rem; background: var(--mc-mint); color: var(--mc-teal); border: none;
+  width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; cursor: pointer;
+  &:hover { background: var(--mc-mint-200); }
 `;
 
-const LoadingSpinner = styled.div`
-  width: 1.25rem;
-  height: 1.25rem;
-  border: 2px solid #f3f3f3;
-  border-top: 2px solid ${colors.primary};
-  border-radius: 50%;
-  animation: ${spin} 0.8s linear infinite;
+const OkLine = styled.div`
+  display: flex; align-items: center; gap: 0.5rem; color: var(--mc-ok); font-size: 0.85rem; margin-top: 0.5rem; font-weight: 500;
 `;
 
-const TermsGroup = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin: 2rem 0 1.5rem;
-
-  label {
-    color: ${colors.muted};
-    font-size: 0.9rem;
-    user-select: none;
-    cursor: pointer;
-  }
-
-  input {
-    width: 1.1rem;
-    height: 1.1rem;
-    border: 2px solid #cbd5e1;
-    border-radius: 0.25rem;
-    appearance: none;
-    cursor: pointer;
-    transition: all 0.2s ease;
-
-    &:checked {
-      background: ${colors.primary};
-      border-color: ${colors.primary};
-
-      &::after {
-        content: "✓";
-        color: white;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 100%;
-      }
-    }
-  }
+const Spinner = styled.div`
+  width: 1.1rem; height: 1.1rem; border: 2px solid rgba(255,255,255,0.5);
+  border-top-color: #fff; border-radius: 50%; animation: ${spin} 0.8s linear infinite;
+`;
+const SpinnerTeal = styled(Spinner)`
+  border: 2px solid var(--mc-mint-200); border-top-color: var(--mc-teal);
 `;
 
-const SubmitButton = styled.button`
-  width: 100%;
-  padding: 1rem;
-  background: linear-gradient(135deg, ${colors.primary}, ${colors.secondary});
-  color: white;
-  border: none;
-  border-radius: 0.75rem;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
+/* repeatable rows */
+const Row = styled.div`
+  border: 1px solid var(--mc-line); border-radius: var(--mc-r); padding: 1rem; margin-bottom: 0.85rem; background: var(--mc-paper);
+`;
+const RowGrid = styled.div`
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem;
+  @media (max-width: 560px) { grid-template-columns: 1fr; }
+`;
+const RemoveBtn = styled.button`
+  background: none; border: 1px solid var(--mc-line); color: var(--mc-danger);
+  border-radius: 8px; padding: 0.5rem 0.85rem; cursor: pointer; font-weight: 600; font-size: 0.85rem;
+  &:hover { border-color: var(--mc-danger); background: #FCEBEA; }
+`;
+const GhostAdd = styled.button`
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  background: var(--mc-white); color: var(--mc-teal); border: 1.5px dashed var(--mc-mint-200);
+  border-radius: var(--mc-r-sm); padding: 0.7rem 1.1rem; cursor: pointer; font-weight: 600; font-size: 0.9rem;
+  &:hover { border-color: var(--mc-teal); background: var(--mc-mint); }
+`;
 
-  &:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
-  }
+const Terms = styled.label`
+  display: flex; align-items: center; gap: 0.7rem; margin: 0.5rem 0 1.25rem;
+  color: var(--mc-ink-600); font-size: 0.92rem; cursor: pointer;
+  input { width: 1.15rem; height: 1.15rem; accent-color: var(--mc-teal); cursor: pointer; }
+`;
 
-  &:disabled {
-    opacity: 0.7;
-    cursor: not-allowed;
-    transform: none;
-    box-shadow: none;
-  }
+const Submit = styled.button`
+  width: 100%; padding: 1rem; background: var(--mc-coral); color: #fff; border: none;
+  border-radius: var(--mc-r-sm); font-family: var(--mc-body); font-size: 1.05rem; font-weight: 700; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 0.7rem;
+  box-shadow: 0 8px 24px rgba(232,102,61,0.24); transition: background .2s ease, transform .15s ease;
+  &:hover:not(:disabled) { background: #d9572f; transform: translateY(-1px); }
+  &:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+  &:focus-visible { outline: 3px solid var(--mc-teal); outline-offset: 2px; }
 `;
 
 const ErrorMessage = styled.div`
-  background: ${colors.error}15;
-  color: ${colors.error};
-  padding: 1rem;
-  border-radius: 0.75rem;
-  margin: 1.5rem 0;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  border: 1px solid ${colors.error}30;
+  background: #FCEBEA; color: var(--mc-danger); border: 1px solid #F3C9C6;
+  padding: 0.9rem 1rem; border-radius: var(--mc-r-sm); margin: 1rem 0;
+  display: flex; align-items: center; gap: 0.7rem; font-weight: 500; font-size: 0.92rem;
 `;
 
 const ClinicRegistration = () => {
@@ -324,44 +225,25 @@ const ClinicRegistration = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [locationLoading, setLocationLoading] = useState(false);
   const [doctors, setDoctors] = useState([
-    {
-      name: "",
-      email: "",
-      specialization: "",
-      imageURL: "",
-      imageFile: null,
-      rating: 0,
-      reviews: [],
-    },
+    { name: "", email: "", specialization: "", imageURL: "", imageFile: null, rating: 0, reviews: [] },
   ]);
   const [admins, setAdmins] = useState([{ name: "", email: "" }]);
   const navigate = useNavigate();
 
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: type === "checkbox" ? checked : value,
-    }));
+    setFormData((prev) => ({ ...prev, [name]: type === "checkbox" ? checked : value }));
   };
 
   const handleAddService = () => {
     if (formData.tempService) {
-      setFormData((prev) => ({
-        ...prev,
-        services: [...prev.services, prev.tempService],
-        tempService: "",
-      }));
+      setFormData((prev) => ({ ...prev, services: [...prev.services, prev.tempService], tempService: "" }));
     }
   };
 
   const handleAddSpecialty = () => {
     if (formData.tempSpecialty) {
-      setFormData((prev) => ({
-        ...prev,
-        specialties: [...prev.specialties, prev.tempSpecialty],
-        tempSpecialty: "",
-      }));
+      setFormData((prev) => ({ ...prev, specialties: [...prev.specialties, prev.tempSpecialty], tempSpecialty: "" }));
     }
   };
 
@@ -370,30 +252,19 @@ const ClinicRegistration = () => {
       setError("Geolocation is not supported by your browser");
       return;
     }
-
     setLocationLoading(true);
     try {
       const position = await new Promise((resolve, reject) => {
-        navigator.geolocation.getCurrentPosition(resolve, reject, {
-          timeout: 10000,
-        });
+        navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 10000 });
       });
-
       const latitude = position.coords.latitude;
       const longitude = position.coords.longitude;
-
-      // Store coordinates in GeoPoint
       const geoPoint = new GeoPoint(latitude, longitude);
-
-      // Get location name
       const locationName = await reverseGeocode(latitude, longitude);
-
       setFormData((prev) => ({
         ...prev,
         location: geoPoint,
-        locationName:
-          locationName ||
-          `Lat: ${latitude.toFixed(6)}, Long: ${longitude.toFixed(6)}`,
+        locationName: locationName || `Lat: ${latitude.toFixed(6)}, Long: ${longitude.toFixed(6)}`,
       }));
     } catch (err) {
       setError("Failed to get location. Please enable permissions.");
@@ -402,24 +273,10 @@ const ClinicRegistration = () => {
     }
   };
 
-  // Add these functions inside your component
-  const addDoctor = () => {
-    setDoctors([...doctors, { name: "", email: "" }]);
-  };
-
-  const removeDoctor = (index) => {
-    const newDoctors = doctors.filter((_, i) => i !== index);
-    setDoctors(newDoctors);
-  };
-
-  const addAdmin = () => {
-    setAdmins([...admins, { name: "", email: "" }]);
-  };
-
-  const removeAdmin = (index) => {
-    const newAdmins = admins.filter((_, i) => i !== index);
-    setAdmins(newAdmins);
-  };
+  const addDoctor = () => setDoctors([...doctors, { name: "", email: "" }]);
+  const removeDoctor = (index) => setDoctors(doctors.filter((_, i) => i !== index));
+  const addAdmin = () => setAdmins([...admins, { name: "", email: "" }]);
+  const removeAdmin = (index) => setAdmins(admins.filter((_, i) => i !== index));
 
   const handleDoctorChange = (index, field, value) => {
     const updatedDoctors = [...doctors];
@@ -433,17 +290,8 @@ const ClinicRegistration = () => {
     setAdmins(updatedAdmins);
   };
 
-  // Add this helper function right after your existing handler functions
-  const sendCredentialsEmail = async (
-    email,
-    password,
-    name,
-    role,
-    clinicName
-  ) => {
+  const sendCredentialsEmail = async (email, password, name, role, clinicName) => {
     try {
-      console.log("Attempting to send email to:", email);
-
       const templateParams = {
         to_email: email,
         clinic_name: clinicName,
@@ -453,70 +301,27 @@ const ClinicRegistration = () => {
         password: password,
         login_url: window.location.origin + "/login",
       };
-
-      console.log("Email template params:", templateParams);
-
-      const response = await emailjs.send(
-        "service_b0xxvz7",
-        "template_91nqzay",
-        templateParams
-      );
-
-      console.log(
-        `Email sent successfully to ${email}. Status:`,
-        response.status
-      );
+      const response = await emailjs.send("service_b0xxvz7", "template_91nqzay", templateParams);
+      console.log(`Email sent successfully to ${email}. Status:`, response.status);
       return true;
     } catch (error) {
       console.error("Failed to send email:", error);
-      console.error("Error details:", error.text || error.message);
-
-      // Add a visual error message
-      alert(
-        `Error sending credentials to ${email}. Please note the generated password: ${password}`
-      );
+      alert(`Error sending credentials to ${email}. Please note the generated password: ${password}`);
       return false;
     }
   };
 
   const handleDoctorImageUpload = async (index, file) => {
     try {
-      console.log("Starting Supabase file upload...");
-
       const fileExt = file.name.split(".").pop();
-      const fileName = `${Date.now()}_${Math.random()
-        .toString(36)
-        .substring(2, 9)}.${fileExt}`;
-
-      console.log("Generated filename:", fileName);
-
-      // Upload image to Supabase storage
-      const { data, error } = await supabase.storage
-        .from("doctors")
-        .upload(fileName, file);
-
-      if (error) {
-        console.error("Supabase upload error:", error);
-        throw error;
-      }
-
-      console.log("Upload successful, data:", data);
-
-      // Get public URL
-      const { data: urlData } = supabase.storage
-        .from("doctors")
-        .getPublicUrl(fileName);
-
-      console.log("Public URL data:", urlData);
-
+      const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 9)}.${fileExt}`;
+      const { data, error } = await supabase.storage.from("doctors").upload(fileName, file);
+      if (error) throw error;
+      const { data: urlData } = supabase.storage.from("doctors").getPublicUrl(fileName);
       const publicUrl = urlData.publicUrl;
-
-      // Update doctor's state with new URL
       const updatedDoctors = [...doctors];
       updatedDoctors[index].imageURL = publicUrl;
       setDoctors(updatedDoctors);
-
-      console.log("Image URL saved:", publicUrl);
       return publicUrl;
     } catch (error) {
       console.error("Error uploading image:", error);
@@ -525,37 +330,11 @@ const ClinicRegistration = () => {
     }
   };
 
-  // Add this helper function for generating numeric passwords
   const generateEightDigitPassword = () => {
-    // Generate a random 8-digit number
-    const min = 10000000; // 8 digits (starting with 1)
-    const max = 99999999; // 8 digits (all 9s)
+    const min = 10000000;
+    const max = 99999999;
     return Math.floor(min + Math.random() * (max - min));
   };
-
-  // // Add this at the start of your handleSubmit function
-  // const testEmailConnection = async () => {
-  //   try {
-  //     await emailjs.send(
-  //       'service_b0xxvz7',
-  //       'template_91nqzay',
-  //       {
-  //         to_email: formData.email,
-  //         clinic_name: "Test Clinic",
-  //         user_name: "Test User",
-  //         role: "Test",
-  //         email: formData.email,
-  //         password: "12345678",
-  //         login_url: window.location.origin + '/login'
-  //       }
-  //     );
-  //     return true;
-  //   } catch (error) {
-  //     console.error("EmailJS test failed:", error);
-  //     setError("Could not connect to email service. Check console for details.");
-  //     return false;
-  //   }
-  // };
 
   const checkClinicNameExists = async (clinicName) => {
     const clinicsRef = collection(db, "clinics");
@@ -563,18 +342,16 @@ const ClinicRegistration = () => {
     const querySnapshot = await getDocs(q);
     return !querySnapshot.empty;
   };
-  // Update handleSubmit function with these changes
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Check for duplicate clinic name
     const clinicExists = await checkClinicNameExists(formData.name);
     if (clinicExists) {
       setError("Clinic name already exists. Please choose a different name.");
       return;
     }
 
-    // Existing validation checks
     const requiredFields = [
       formData.name,
       formData.email,
@@ -592,7 +369,6 @@ const ClinicRegistration = () => {
     setIsLoading(true);
 
     try {
-      // Create clinic document
       const clinicRef = await addDoc(collection(db, "clinics"), {
         name: formData.name,
         email: formData.email,
@@ -609,19 +385,12 @@ const ClinicRegistration = () => {
       });
       const clinicId = clinicRef.id;
 
-      // Create doctors
       await Promise.all(
         doctors.map(async (doctor) => {
           if (doctor.name && doctor.email) {
             try {
               const password = generateEightDigitPassword().toString();
-
-              // Create Firebase Auth user
-              const userCredential = await createUserWithEmailAndPassword(
-                auth,
-                doctor.email,
-                password
-              );              // Create Firestore document
+              const userCredential = await createUserWithEmailAndPassword(auth, doctor.email, password);
               await setDoc(doc(db, "doctors", userCredential.user.uid), {
                 uid: userCredential.user.uid,
                 name: doctor.name,
@@ -633,42 +402,23 @@ const ClinicRegistration = () => {
                 role: "doctor",
                 createdAt: new Date(),
                 password: password,
-                available: false, // Default to not available
+                available: false,
               });
-
-              // Send email
-              await sendCredentialsEmail(
-                doctor.email,
-                password,
-                doctor.name,
-                "Doctor",
-                formData.name
-              );
+              await sendCredentialsEmail(doctor.email, password, doctor.name, "Doctor", formData.name);
             } catch (error) {
               console.error("Doctor creation error:", error);
-              throw new Error(
-                `Failed to create doctor ${doctor.email}: ${error.message}`
-              );
+              throw new Error(`Failed to create doctor ${doctor.email}: ${error.message}`);
             }
           }
         })
       );
 
-      // Create admins
       await Promise.all(
         admins.map(async (admin) => {
           if (admin.name && admin.email) {
             try {
               const password = generateEightDigitPassword().toString();
-
-              // Create Firebase Auth user
-              const userCredential = await createUserWithEmailAndPassword(
-                auth,
-                admin.email,
-                password
-              );
-
-              // Create Firestore document
+              const userCredential = await createUserWithEmailAndPassword(auth, admin.email, password);
               await setDoc(doc(db, "administrators", userCredential.user.uid), {
                 uid: userCredential.user.uid,
                 name: admin.name,
@@ -678,28 +428,16 @@ const ClinicRegistration = () => {
                 role: "admin",
                 createdAt: new Date(),
               });
-
-              // Send email
-              await sendCredentialsEmail(
-                admin.email,
-                password,
-                admin.name,
-                "Administrator",
-                formData.name
-              );
+              await sendCredentialsEmail(admin.email, password, admin.name, "Administrator", formData.name);
             } catch (error) {
               console.error("Admin creation error:", error);
-              throw new Error(
-                `Failed to create admin ${admin.email}: ${error.message}`
-              );
+              throw new Error(`Failed to create admin ${admin.email}: ${error.message}`);
             }
           }
         })
       );
-      // Success notification
-      alert(
-        "Registration successful! Emails with credentials have been sent to all doctors and administrators."
-      );
+
+      alert("Registration successful! Emails with credentials have been sent to all doctors and administrators.");
       navigate("/login", { state: { signupSuccess: true } });
     } catch (err) {
       setError("Registration failed: " + err.message);
@@ -709,26 +447,18 @@ const ClinicRegistration = () => {
     }
   };
 
-  // Add this function to your component
   const reverseGeocode = async (latitude, longitude) => {
     try {
       const response = await fetch(
         `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`
       );
-
       if (!response.ok) throw new Error("Geocoding failed");
-
       const data = await response.json();
-
-      // Format the address based on available data
       const address =
         data.display_name ||
         (data.address
-          ? `${data.address.road || ""} ${data.address.city || ""} ${
-              data.address.country || ""
-            }`
+          ? `${data.address.road || ""} ${data.address.city || ""} ${data.address.country || ""}`
           : "Unknown location");
-
       return address;
     } catch (error) {
       console.error("Error getting location name:", error);
@@ -737,494 +467,225 @@ const ClinicRegistration = () => {
   };
 
   return (
-    <>
-      <GlobalStyle />
-      <Container>
-        <RegistrationCard>
-          <HeaderSection>
-            <h1>Register Your Clinic</h1>
-            <p>
-              Join our network of trusted healthcare providers and expand your
-              reach
-            </p>
-          </HeaderSection>
+    <Page>
+      <Shell>
+        <TopBar><span aria-hidden="true" />MedClic</TopBar>
 
-          <form onSubmit={handleSubmit}>
-            <FormGrid>
-              {/* Name Field */}
-              <InputWrapper>
-                <InputContainer>
-                  <InputIcon>
-                    <FaBuilding />
-                  </InputIcon>
-                  <StyledInput
-                    name="name"
-                    value={formData.name}
-                    onChange={handleInputChange}
-                    placeholder="Clinic Name"
-                    required
-                  />
-                </InputContainer>
-              </InputWrapper>
+        <Header>
+          <span className="eyebrow">Clinic sign-up</span>
+          <h1>Register your clinic</h1>
+          <p>
+            Set up your clinic, add your doctors and administrators, and go live with a
+            real-time queue. We'll email each team member their login.
+          </p>
+        </Header>
 
-              {/* Email Field */}
-              <InputWrapper>
-                <InputContainer>
-                  <InputIcon>
-                    <FaEnvelope />
-                  </InputIcon>
-                  <StyledInput
-                    type="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleInputChange}
-                    placeholder="Contact Email"
-                    required
-                  />
-                </InputContainer>
-              </InputWrapper>
+        <form onSubmit={handleSubmit}>
+          {/* Section 1 — clinic details */}
+          <Card>
+            <SectionHead>
+              <span className="ico"><FaBuilding /></span>
+              <h2>Clinic details</h2>
+              <span className="step">01 / 03</span>
+            </SectionHead>
 
-              {/* Image URL */}
-              <InputWrapper>
-                <InputContainer>
-                  <InputIcon>
-                    <FaImage />
-                  </InputIcon>
-                  <StyledInput
-                    type="url"
-                    name="imageURL"
-                    value={formData.imageURL}
-                    onChange={handleInputChange}
-                    placeholder="Clinic Image URL"
-                  />
-                </InputContainer>
-              </InputWrapper>
+            <Grid>
+              <Field>
+                <label>Clinic name</label>
+                <InputBox>
+                  <span className="ico"><FaBuilding size={15} /></span>
+                  <Input name="name" value={formData.name} onChange={handleInputChange} placeholder="Skyline Family Clinic" required />
+                </InputBox>
+              </Field>
 
-              {/* Phone Number */}
-              <InputWrapper>
-                <InputContainer>
-                  <InputIcon>
-                    <FaPhone />
-                  </InputIcon>
-                  <StyledInput
-                    type="tel"
-                    name="phoneNumber"
-                    value={formData.phoneNumber}
-                    onChange={handleInputChange}
-                    placeholder="Contact Number"
-                    pattern="[+]{0,1}[0-9\s-]+"
-                  />
-                </InputContainer>
-              </InputWrapper>
+              <Field>
+                <label>Contact email</label>
+                <InputBox>
+                  <span className="ico"><FaEnvelope size={15} /></span>
+                  <Input type="email" name="email" value={formData.email} onChange={handleInputChange} placeholder="hello@skylineclinic.com" required />
+                </InputBox>
+              </Field>
 
-              {/* Location */}
-              <InputWrapper>
-                <InputContainer>
-                  <InputIcon>
-                    <FaMapMarkerAlt />
-                  </InputIcon>
-                  <StyledInput
-                    value={formData.locationName || ""}
-                    placeholder="Click to detect location"
-                    readOnly
-                    onClick={handleLocationFetch}
-                    style={{ cursor: "pointer" }}
-                  />
-                  <ActionButton type="button" onClick={handleLocationFetch}>
-                    {locationLoading ? (
-                      <LoadingSpinner />
-                    ) : (
-                      <FaLocationArrow size={18} />
-                    )}
-                  </ActionButton>
-                </InputContainer>
-                {formData.location && (
-                  <LocationPreview>
-                    <FaCheck /> Location detected
-                  </LocationPreview>
-                )}
-              </InputWrapper>
+              <Field>
+                <label>Clinic image URL</label>
+                <InputBox>
+                  <span className="ico"><FaImage size={15} /></span>
+                  <Input type="url" name="imageURL" value={formData.imageURL} onChange={handleInputChange} placeholder="https://…" />
+                </InputBox>
+              </Field>
 
-              {/* Services */}
-              <InputWrapper>
-                <InputContainer>
-                  <InputIcon>
-                    <FaPlus />
-                  </InputIcon>
-                  <StyledInput
-                    name="tempService"
-                    value={formData.tempService}
-                    onChange={handleInputChange}
-                    placeholder="Add Service (e.g., Emergency Care)"
-                    onKeyPress={(e) => e.key === "Enter" && handleAddService()}
-                  />
-                  <ActionButton
-                    type="button"
-                    onClick={handleAddService}
-                    disabled={!formData.tempService}
-                  >
-                    <FaPlus size={16} />
-                  </ActionButton>
-                </InputContainer>
-                <TagContainer>
+              <Field>
+                <label>Phone number</label>
+                <InputBox>
+                  <span className="ico"><FaPhone size={15} /></span>
+                  <Input type="tel" name="phoneNumber" value={formData.phoneNumber} onChange={handleInputChange} placeholder="+91 98765 43210" pattern="[+]{0,1}[0-9\s-]+" />
+                </InputBox>
+              </Field>
+
+              <Field>
+                <label>Location</label>
+                <InputBox>
+                  <span className="ico"><FaMapMarkerAlt size={15} /></span>
+                  <Input value={formData.locationName || ""} placeholder="Detect your clinic location" readOnly onClick={handleLocationFetch} style={{ cursor: "pointer" }} />
+                  <DetectBtn type="button" onClick={handleLocationFetch} aria-label="Detect location">
+                    {locationLoading ? <SpinnerTeal /> : <FaLocationArrow size={15} />}
+                  </DetectBtn>
+                </InputBox>
+                {formData.location && <OkLine><FaCheck /> Location detected</OkLine>}
+              </Field>
+
+              <Field>
+                <label>Operating hours</label>
+                <InputBox>
+                  <span className="ico"><FaClock size={15} /></span>
+                  <Input name="operatingHours" value={formData.operatingHours} onChange={handleInputChange} placeholder="Mon–Fri, 9 AM – 5 PM" />
+                </InputBox>
+              </Field>
+
+              <Field full>
+                <label>Services</label>
+                <InputBox>
+                  <span className="ico"><FaPlus size={15} /></span>
+                  <Input name="tempService" value={formData.tempService} onChange={handleInputChange} placeholder="Add a service, e.g. Emergency care" onKeyPress={(e) => e.key === "Enter" && (e.preventDefault(), handleAddService())} />
+                  <AddBtn type="button" onClick={handleAddService} disabled={!formData.tempService} aria-label="Add service"><FaPlus size={13} /></AddBtn>
+                </InputBox>
+                <Tags>
                   {formData.services.map((service, index) => (
                     <Tag key={index}>
                       {service}
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setFormData((prev) => ({
-                            ...prev,
-                            services: prev.services.filter(
-                              (_, i) => i !== index
-                            ),
-                          }))
-                        }
-                        style={{
-                          background: "none",
-                          border: "none",
-                          color: "inherit",
-                          marginLeft: "0.5rem",
-                        }}
-                      >
-                        ×
-                      </button>
+                      <button type="button" onClick={() => setFormData((prev) => ({ ...prev, services: prev.services.filter((_, i) => i !== index) }))}>×</button>
                     </Tag>
                   ))}
-                </TagContainer>
-              </InputWrapper>
+                </Tags>
+              </Field>
 
-              {/* Specialties */}
-              <InputWrapper>
-                <InputContainer>
-                  <InputIcon>
-                    <FaStethoscope />
-                  </InputIcon>
-                  <StyledInput
-                    name="tempSpecialty"
-                    value={formData.tempSpecialty}
-                    onChange={handleInputChange}
-                    placeholder="Add Specialty (e.g., Cardiology)"
-                    onKeyPress={(e) =>
-                      e.key === "Enter" && handleAddSpecialty()
-                    }
-                  />
-                  <ActionButton
-                    type="button"
-                    onClick={handleAddSpecialty}
-                    disabled={!formData.tempSpecialty}
-                  >
-                    <FaPlus size={16} />
-                  </ActionButton>
-                </InputContainer>
-                <TagContainer>
+              <Field full>
+                <label>Specialties</label>
+                <InputBox>
+                  <span className="ico"><FaStethoscope size={15} /></span>
+                  <Input name="tempSpecialty" value={formData.tempSpecialty} onChange={handleInputChange} placeholder="Add a specialty, e.g. Cardiology" onKeyPress={(e) => e.key === "Enter" && (e.preventDefault(), handleAddSpecialty())} />
+                  <AddBtn type="button" onClick={handleAddSpecialty} disabled={!formData.tempSpecialty} aria-label="Add specialty"><FaPlus size={13} /></AddBtn>
+                </InputBox>
+                <Tags>
                   {formData.specialties.map((specialty, index) => (
                     <Tag key={index}>
                       {specialty}
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setFormData((prev) => ({
-                            ...prev,
-                            specialties: prev.specialties.filter(
-                              (_, i) => i !== index
-                            ),
-                          }))
-                        }
-                        style={{
-                          background: "none",
-                          border: "none",
-                          color: "inherit",
-                          marginLeft: "0.5rem",
-                        }}
-                      >
-                        ×
-                      </button>
+                      <button type="button" onClick={() => setFormData((prev) => ({ ...prev, specialties: prev.specialties.filter((_, i) => i !== index) }))}>×</button>
                     </Tag>
                   ))}
-                </TagContainer>
-              </InputWrapper>
+                </Tags>
+              </Field>
 
-              {/* Operating Hours */}
-              <InputWrapper>
-                <InputContainer>
-                  <InputIcon>
-                    <FaClock />
-                  </InputIcon>
-                  <StyledInput
-                    name="operatingHours"
-                    value={formData.operatingHours}
-                    onChange={handleInputChange}
-                    placeholder="Operating Hours (e.g., Mon-Fri 9AM-5PM)"
-                  />
-                </InputContainer>
-              </InputWrapper>
+              <Field full>
+                <label>Summary</label>
+                <Textarea name="summary" value={formData.summary} onChange={handleInputChange} placeholder="A short description of your clinic — e.g. a family practice offering same-day appointments and specialist referrals." />
+              </Field>
+            </Grid>
+          </Card>
 
-              {/* Summary */}
-              <InputWrapper style={{ gridColumn: "1 / -1" }}>
-                <InputContainer>
-                  <StyledInput
-                    as="textarea"
-                    name="summary"
-                    value={formData.summary}
-                    onChange={handleInputChange}
-                    placeholder="Clinic Summary (e.g., Specialized cardiac care center)"
-                    style={{
-                      height: "120px",
-                      padding: "1rem",
-                      resize: "vertical",
-                    }}
-                  />
-                </InputContainer>
-              </InputWrapper>
-            </FormGrid>
+          {/* Section 2 — doctors */}
+          <Card>
+            <SectionHead>
+              <span className="ico"><FaUserMd /></span>
+              <h2>Doctors</h2>
+              <span className="step">02 / 03</span>
+            </SectionHead>
 
-            {/* Doctor Information */}
-            <InputWrapper style={{ gridColumn: "1 / -1" }}>
-              <h3 style={{ marginBottom: "1rem", fontSize: "1.1rem" }}>
-                Doctors
-              </h3>
-              {doctors.map((doctor, index) => (
-                <div
-                  key={index}
-                  style={{
-                    marginBottom: "1.5rem",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "1rem",
-                  }}
-                >
-                  <div style={{ display: "flex", gap: "1rem" }}>
-                    <InputContainer style={{ flex: 1 }}>
-                      <InputIcon>
-                        <FaStethoscope />
-                      </InputIcon>
-                      <StyledInput
-                        type="text"
-                        placeholder="Doctor Name"
-                        value={doctor.name}
-                        onChange={(e) =>
-                          handleDoctorChange(index, "name", e.target.value)
-                        }
-                      />
-                    </InputContainer>
-
-                    <InputContainer style={{ flex: 1 }}>
-                      <InputIcon>
-                        <FaEnvelope />
-                      </InputIcon>
-                      <StyledInput
-                        type="email"
-                        placeholder="Doctor Email"
-                        value={doctor.email}
-                        onChange={(e) =>
-                          handleDoctorChange(index, "email", e.target.value)
-                        }
-                      />
-                    </InputContainer>
+            {doctors.map((doctor, index) => (
+              <Row key={index}>
+                <RowGrid>
+                  <Field>
+                    <label>Full name</label>
+                    <InputBox>
+                      <span className="ico"><FaUserMd size={15} /></span>
+                      <Input type="text" placeholder="Dr. Sapna Chaudhary" value={doctor.name} onChange={(e) => handleDoctorChange(index, "name", e.target.value)} />
+                    </InputBox>
+                  </Field>
+                  <Field>
+                    <label>Email</label>
+                    <InputBox>
+                      <span className="ico"><FaEnvelope size={15} /></span>
+                      <Input type="email" placeholder="doctor@clinic.com" value={doctor.email} onChange={(e) => handleDoctorChange(index, "email", e.target.value)} />
+                    </InputBox>
+                  </Field>
+                  <Field>
+                    <label>Specialization</label>
+                    <InputBox>
+                      <span className="ico"><FaStethoscope size={15} /></span>
+                      <Input type="text" placeholder="Cardiology" value={doctor.specialization || ""} onChange={(e) => handleDoctorChange(index, "specialization", e.target.value)} />
+                    </InputBox>
+                  </Field>
+                  <Field>
+                    <label>Profile photo</label>
+                    <InputBox>
+                      <span className="ico"><FaImage size={15} /></span>
+                      <Input type="file" accept="image/*" onChange={async (e) => {
+                        const file = e.target.files[0];
+                        if (file) { handleDoctorChange(index, "imageFile", file); await handleDoctorImageUpload(index, file); }
+                      }} />
+                    </InputBox>
+                  </Field>
+                </RowGrid>
+                {doctor.imageURL && <OkLine><FaCheck /> Photo uploaded</OkLine>}
+                {doctors.length > 1 && (
+                  <div style={{ marginTop: "0.75rem", textAlign: "right" }}>
+                    <RemoveBtn type="button" onClick={() => removeDoctor(index)}>Remove doctor</RemoveBtn>
                   </div>
+                )}
+              </Row>
+            ))}
+            <GhostAdd type="button" onClick={addDoctor}><FaPlus /> Add another doctor</GhostAdd>
+          </Card>
 
-                  <div style={{ display: "flex", gap: "1rem" }}>
-                    <InputContainer style={{ flex: 1 }}>
-                      <InputIcon>
-                        <FaStethoscope />
-                      </InputIcon>
-                      <StyledInput
-                        type="text"
-                        placeholder="Specialization"
-                        value={doctor.specialization || ""}
-                        onChange={(e) =>
-                          handleDoctorChange(
-                            index,
-                            "specialization",
-                            e.target.value
-                          )
-                        }
-                      />
-                    </InputContainer>
+          {/* Section 3 — administrators */}
+          <Card>
+            <SectionHead>
+              <span className="ico"><FaUserShield /></span>
+              <h2>Administrators</h2>
+              <span className="step">03 / 03</span>
+            </SectionHead>
 
-                    <InputContainer style={{ flex: 1 }}>
-                      <InputIcon>
-                        <FaImage />
-                      </InputIcon>
-                      <StyledInput
-                        type="file"
-                        accept="image/*"
-                        onChange={async (e) => {
-                          const file = e.target.files[0];
-                          if (file) {
-                            handleDoctorChange(index, "imageFile", file);
-                            await handleDoctorImageUpload(index, file);
-                          }
-                        }}
-                        style={{ paddingLeft: "2.75rem" }}
-                      />
-                    </InputContainer>
-
-                    {doctors.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => removeDoctor(index)}
-                        style={{
-                          background: "#f44336",
-                          color: "white",
-                          border: "none",
-                          borderRadius: "0.5rem",
-                          padding: "0 1rem",
-                          cursor: "pointer",
-                          height: "3.25rem",
-                        }}
-                      >
-                        Remove
-                      </button>
-                    )}
+            {admins.map((admin, index) => (
+              <Row key={index}>
+                <RowGrid>
+                  <Field>
+                    <label>Full name</label>
+                    <InputBox>
+                      <span className="ico"><FaUserShield size={15} /></span>
+                      <Input type="text" placeholder="Admin name" value={admin.name} onChange={(e) => handleAdminChange(index, "name", e.target.value)} />
+                    </InputBox>
+                  </Field>
+                  <Field>
+                    <label>Email</label>
+                    <InputBox>
+                      <span className="ico"><FaEnvelope size={15} /></span>
+                      <Input type="email" placeholder="admin@clinic.com" value={admin.email} onChange={(e) => handleAdminChange(index, "email", e.target.value)} />
+                    </InputBox>
+                  </Field>
+                </RowGrid>
+                {admins.length > 1 && (
+                  <div style={{ marginTop: "0.75rem", textAlign: "right" }}>
+                    <RemoveBtn type="button" onClick={() => removeAdmin(index)}>Remove admin</RemoveBtn>
                   </div>
+                )}
+              </Row>
+            ))}
+            <GhostAdd type="button" onClick={addAdmin}><FaPlus /> Add another administrator</GhostAdd>
+          </Card>
 
-                  {doctor.imageURL && (
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "0.5rem",
-                      }}
-                    >
-                      <FaCheck color={colors.success} />
-                      <span
-                        style={{ color: colors.success, fontSize: "0.9rem" }}
-                      >
-                        Profile image uploaded successfully
-                      </span>
-                    </div>
-                  )}
-                </div>
-              ))}
-              <button
-                type="button"
-                onClick={addDoctor}
-                style={{
-                  background: colors.primary,
-                  color: "white",
-                  border: "none",
-                  borderRadius: "0.5rem",
-                  padding: "0.75rem 1rem",
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "0.5rem",
-                }}
-              >
-                <FaPlus /> Add Doctor
-              </button>
-            </InputWrapper>
+          <Terms>
+            <input type="checkbox" name="termsAccepted" checked={formData.termsAccepted} onChange={handleInputChange} id="terms" required />
+            I agree to the Terms of Service and Privacy Policy.
+          </Terms>
 
-            {/* Admin Information */}
-            <InputWrapper style={{ gridColumn: "1 / -1" }}>
-              <h3 style={{ marginBottom: "1rem", fontSize: "1.1rem" }}>
-                Administrators
-              </h3>
-              {admins.map((admin, index) => (
-                <div
-                  key={index}
-                  style={{ marginBottom: "1rem", display: "flex", gap: "1rem" }}
-                >
-                  <InputContainer style={{ flex: 1 }}>
-                    <InputIcon>
-                      <FaBuilding />
-                    </InputIcon>
-                    <StyledInput
-                      type="text"
-                      placeholder="Admin Name"
-                      value={admin.name}
-                      onChange={(e) =>
-                        handleAdminChange(index, "name", e.target.value)
-                      }
-                    />
-                  </InputContainer>
-                  <InputContainer style={{ flex: 1 }}>
-                    <InputIcon>
-                      <FaEnvelope />
-                    </InputIcon>
-                    <StyledInput
-                      type="email"
-                      placeholder="Admin Email"
-                      value={admin.email}
-                      onChange={(e) =>
-                        handleAdminChange(index, "email", e.target.value)
-                      }
-                    />
-                  </InputContainer>
-                  {admins.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => removeAdmin(index)}
-                      style={{
-                        background: "#f44336",
-                        color: "white",
-                        border: "none",
-                        borderRadius: "0.5rem",
-                        padding: "0 1rem",
-                        cursor: "pointer",
-                      }}
-                    >
-                      Remove
-                    </button>
-                  )}
-                </div>
-              ))}
-              <button
-                type="button"
-                onClick={addAdmin}
-                style={{
-                  background: colors.primary,
-                  color: "white",
-                  border: "none",
-                  borderRadius: "0.5rem",
-                  padding: "0.75rem 1rem",
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "0.5rem",
-                  marginBottom: "1rem",
-                }}
-              >
-                <FaPlus /> Add Administrator
-              </button>
-            </InputWrapper>
+          {error && <ErrorMessage><FaExclamationCircle /> {error}</ErrorMessage>}
 
-            <TermsGroup>
-              <input
-                type="checkbox"
-                name="termsAccepted"
-                checked={formData.termsAccepted}
-                onChange={handleInputChange}
-                id="terms"
-                required
-              />
-              <label htmlFor="terms">
-                I agree to the Terms of Service and Privacy Policy
-              </label>
-            </TermsGroup>
-
-            {error && (
-              <ErrorMessage>
-                <FaExclamationCircle /> {error}
-              </ErrorMessage>
-            )}
-
-            <SubmitButton type="submit" disabled={isLoading}>
-              {isLoading ? (
-                <>
-                  <LoadingSpinner />
-                  Registering...
-                </>
-              ) : (
-                "Complete Registration"
-              )}
-            </SubmitButton>
-          </form>
-        </RegistrationCard>
-      </Container>
-    </>
+          <Submit type="submit" disabled={isLoading}>
+            {isLoading ? (<><Spinner /> Registering…</>) : ("Complete registration")}
+          </Submit>
+        </form>
+      </Shell>
+    </Page>
   );
 };
 

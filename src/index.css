@@ -1,13 +1,69 @@
+/* ============================================================
+   MedClic — shared design system
+   "The Living Waiting Room": clinical teal, coral 'live' signal,
+   monospace numerals for queue positions and ETAs.
+   ============================================================ */
+:root {
+  /* Core palette */
+  --mc-teal: #0B4F4A;        /* primary — calm, clinical, trustworthy */
+  --mc-teal-700: #0E5E58;
+  --mc-teal-600: #147067;
+  --mc-mint: #E3EFEB;        /* soft surface */
+  --mc-mint-200: #CFE4DD;
+  --mc-paper: #F4F7F6;       /* page background */
+  --mc-white: #FFFFFF;
+
+  /* The one accent — reserved for the LIVE / now-serving moment */
+  --mc-coral: #E8663D;
+  --mc-coral-soft: #FBE7DF;
+
+  /* Ink */
+  --mc-ink: #12211F;         /* near-black, green-tinted */
+  --mc-ink-600: #3B4A47;
+  --mc-ink-400: #6B7A76;
+  --mc-line: #DCE7E3;        /* hairline borders */
+
+  /* Status */
+  --mc-ok: #1E8A5B;
+  --mc-warn: #C9871A;
+  --mc-danger: #C23B33;
+
+  /* Type */
+  --mc-display: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
+  --mc-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --mc-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Radii + shadow */
+  --mc-r-sm: 10px;
+  --mc-r: 16px;
+  --mc-r-lg: 24px;
+  --mc-shadow-sm: 0 1px 2px rgba(11, 79, 74, 0.06), 0 4px 12px rgba(11, 79, 74, 0.05);
+  --mc-shadow: 0 8px 30px rgba(11, 79, 74, 0.10);
+  --mc-shadow-lg: 0 24px 60px rgba(11, 79, 74, 0.16);
+}
+
+* { box-sizing: border-box; }
+
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  font-family: var(--mc-body);
+  background: var(--mc-paper);
+  color: var(--mc-ink);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+code, .mc-mono {
+  font-family: var(--mc-mono);
+}
+
+/* Live-signal pulse — used by the queue ticket dot */
+@keyframes mc-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(232, 102, 61, 0.45); }
+  70%  { box-shadow: 0 0 0 10px rgba(232, 102, 61, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(232, 102, 61, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
