@@ -428,17 +428,3 @@ MedClic uses a consistent CSS custom properties design token system defined in `
 | **Address** | Vallabh Vidyanagar, Anand, Gujarat — 388120 |
 
 ---
-
-## 📄 License
-
-This project is licensed under the **MIT License**. See [LICENSE](LICENSE) for details.
-
----
-
-<div align="center">
-
-**© 2025 MedClic. All rights reserved.**
-
-*Real-time clinic queues, since 2020.*
-
-</div>
